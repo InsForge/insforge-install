@@ -109,9 +109,12 @@ export class InsforgeInstaller {
       }
 
       if (!this.options.apiKey) {
-        console.log('\n' + chalk.yellow('⚠') + ' ' + chalk.bold('Warning:'));
-        console.log('  No API key provided. You\'ll need to set INSFORGE_API_KEY in your environment');
-        console.log('  or update the configuration manually.');
+        console.log('\n' + chalk.red('⚠') + ' ' + chalk.bold('Important:'));
+        console.log('  No API key provided. The MCP server will NOT work without an API key.');
+        console.log('  You must either:');
+        console.log('    1. Set INSFORGE_API_KEY environment variable');
+        console.log('    2. Update the configuration manually with your API key');
+        console.log('\n  Get your API key from your Insforge dashboard.');
       }
 
     } catch (error) {

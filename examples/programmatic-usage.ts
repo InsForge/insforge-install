@@ -1,10 +1,17 @@
 import { InsforgeInstaller } from '@insforge/install';
 
 async function installForClaude() {
+  // API key is required for Insforge
+  const apiKey = process.env.INSFORGE_API_KEY;
+  if (!apiKey) {
+    console.error('Error: INSFORGE_API_KEY environment variable is required');
+    process.exit(1);
+  }
+
   const installer = new InsforgeInstaller({
     client: 'claude',
-    apiKey: process.env.INSFORGE_API_KEY,
-    baseUrl: 'http://localhost:7130',
+    apiKey: apiKey,
+    baseUrl: 'http://localhost:7130', // optional, defaults to this value
     serverName: 'insforge-dev'
   });
 

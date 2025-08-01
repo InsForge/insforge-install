@@ -5,18 +5,23 @@ CLI tool for installing Insforge MCP servers across different AI clients.
 ## Installation & Usage
 
 ```bash
-# Interactive mode
+# Interactive mode (will prompt for API key)
 npx @insforge/install
 
-# Quick install
+# Quick install with required API key
 npx @insforge/install --client claude --api-key YOUR_API_KEY
 
-# With custom base URL
-npx @insforge/install --client cursor --base-url http://localhost:7130
+# With custom base URL (API key still required)
+npx @insforge/install --client cursor --api-key YOUR_API_KEY --base-url http://localhost:7130
 
 # Uninstall
 npx @insforge/install uninstall --client claude
 ```
+
+## Required Configuration
+
+- **API Key** (required): Your Insforge API key for authentication
+- **Base URL** (optional): Defaults to `http://localhost:7130`
 
 ## Supported Clients
 
