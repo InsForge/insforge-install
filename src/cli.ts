@@ -12,7 +12,7 @@ const SUPPORTED_CLIENTS = Object.keys(clientConfigs) as SupportedClient[];
 program
   .name('insforge-install')
   .description('Install Insforge MCP server for AI clients')
-  .version('0.0.1');
+  .version('0.1.0');
 
 program
   .command('install')
@@ -149,9 +149,13 @@ program
   });
 
 // Quick install command (npx @insforge/install)
-if (process.argv.length === 2) {
-  // No arguments provided, run install command
-  process.argv.push('install');
+// If no command is specified but options are provided, assume 'install'
+const args = process.argv.slice(2);
+const hasCommand = args.length > 0 && ['install', 'uninstall', 'list'].includes(args[0]);
+
+if (!hasCommand && (args.length === 0 || args[0].startsWith('-'))) {
+  // Insert 'install' command before any options
+  process.argv.splice(2, 0, 'install');
 }
 
 program.parse();
