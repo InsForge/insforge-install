@@ -37,7 +37,6 @@ npx @insforge/install uninstall --client claude
 --client <client>     Target AI client
 --api-key <key>       Insforge API key
 --base-url <url>      Insforge base URL (default: http://localhost:7130)
---name <name>         Server name (default: insforge)
 --force               Overwrite existing configuration
 ```
 

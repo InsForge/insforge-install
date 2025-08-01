@@ -48,8 +48,8 @@ export class InsforgeInstaller {
         }
       }
 
-      // Prepare MCP server configuration
-      const serverName = this.options.serverName || 'insforge';
+      // Always use 'insforge' as the server name
+      const serverName = 'insforge';
       const mcpConfig: MCPServerConfig = {
         command: 'npx',
         args: ['-y', '@insforge/insforge-mcp'],
@@ -81,7 +81,7 @@ export class InsforgeInstaller {
 
       // Check if server already exists
       if (configSection[finalKey][serverName] && !this.options.force) {
-        spinner.fail(`Server "${serverName}" already exists. Use --force to overwrite.`);
+        spinner.fail('Insforge MCP server already installed. Use --force to overwrite.');
         return;
       }
 
@@ -94,8 +94,7 @@ export class InsforgeInstaller {
       spinner.succeed(`Successfully installed Insforge MCP server for ${clientConfig.displayName}`);
       
       console.log('\n' + chalk.green('✓') + ' Installation complete!');
-      console.log('\nServer configuration:');
-      console.log(chalk.gray('  Name: ') + chalk.cyan(serverName));
+      console.log('\nConfiguration:');
       console.log(chalk.gray('  Client: ') + chalk.cyan(clientConfig.displayName));
       console.log(chalk.gray('  Config: ') + chalk.dim(resolvedPath));
       
@@ -166,10 +165,10 @@ export class InsforgeInstaller {
       }
 
       const finalKey = keyPath[keyPath.length - 1];
-      const serverName = this.options.serverName || 'insforge';
+      const serverName = 'insforge';
 
       if (!configSection[finalKey] || !configSection[finalKey][serverName]) {
-        spinner.fail(`Server "${serverName}" not found in configuration`);
+        spinner.fail('Insforge MCP server not found in configuration');
         return;
       }
 

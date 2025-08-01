@@ -7,7 +7,6 @@ export type SupportedClient =
 
 export interface InstallOptions {
   client: SupportedClient;
-  serverName?: string;
   env?: Record<string, string>;
   apiKey?: string;
   baseUrl?: string;

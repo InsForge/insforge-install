@@ -12,13 +12,12 @@ const SUPPORTED_CLIENTS = Object.keys(clientConfigs) as SupportedClient[];
 program
   .name('insforge-install')
   .description('Install Insforge MCP server for AI clients')
-  .version('0.2.0');
+  .version('0.3.0');
 
 program
   .command('install')
   .description('Install Insforge MCP server')
   .option('-c, --client <client>', 'Target AI client')
-  .option('-n, --name <name>', 'Server name (default: insforge)')
   .option('-k, --api-key <key>', 'Insforge API key')
   .option('-u, --base-url <url>', 'Insforge base URL (default: http://localhost:7130)')
   .option('-e, --env <key=value...>', 'Additional environment variables')
@@ -79,7 +78,6 @@ program
 
       const installOptions: InstallOptions = {
         client: options.client,
-        serverName: options.name,
         apiKey: options.apiKey,
         baseUrl: options.baseUrl,
         env,
@@ -99,7 +97,6 @@ program
   .command('uninstall')
   .description('Uninstall Insforge MCP server')
   .option('-c, --client <client>', 'Target AI client')
-  .option('-n, --name <name>', 'Server name (default: insforge)')
   .action(async (options) => {
     try {
       // Interactive mode if client not specified
@@ -123,8 +120,7 @@ program
       }
 
       const installOptions: InstallOptions = {
-        client: options.client,
-        serverName: options.name
+        client: options.client
       };
 
       const installer = new InsforgeInstaller(installOptions);
