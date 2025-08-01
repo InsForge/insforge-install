@@ -26,8 +26,8 @@ npx @insforge/install --client cursor --env API_KEY=YOUR_API_KEY --env API_BASE_
 - **claude-code** - Claude Desktop (uses `~/.claude/claude_mcp_config.json`)
 - **cursor** - Cursor IDE (uses `~/.cursor/mcp.json`)
 - **windsurf** - Windsurf IDE (uses `~/.codeium/windsurf/mcp_config.json`)
-- **cline** - Cline VS Code Extension
-- **roocode** - Roo-Code VS Code Extension (Cline fork)
+- **cline** - Cline VS Code Extension (uses `~/Library/Application Support/Code/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json` on macOS)
+- **roocode** - Roo-Code VS Code Extension (uses `~/Library/Application Support/Code/User/globalStorage/rooveterinaryinc.roocline/settings/mcp_settings.json` on macOS)
 
 ## Options
 
