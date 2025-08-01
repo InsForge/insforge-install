@@ -52,7 +52,7 @@ export class InsforgeInstaller {
       const serverName = this.options.serverName || 'insforge';
       const mcpConfig: MCPServerConfig = {
         command: 'npx',
-        args: ['-y', '@insforge/mcp'],
+        args: ['-y', '@insforge/insforge-mcp'],
         env: {
           INSFORGE_API_KEY: this.options.apiKey || '',
           INSFORGE_BASE_URL: this.options.baseUrl || 'http://localhost:7130',
