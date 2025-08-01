@@ -47,7 +47,7 @@ var clientPaths = {
   },
   roocode: {
     type: "file",
-    path: path.join(baseDir, vscodePath, "rooveterinaryinc.roocline", "settings", "mcp_settings.json")
+    path: path.join(baseDir, vscodePath, "rooveterinaryinc.roo-cline", "settings", "mcp_settings.json")
   }
 };
 var clientNames = Object.keys(clientPaths);
