@@ -59,12 +59,18 @@ import {
           // Use Claude CLI for Claude Code
           const envArgs = Object.entries(envVars)
             .filter(([key]) => key !== 'CLIENT_NAME')
-            .map(([key, value]) => `-e ${key}=${value}`)
+            .map(([key, value]) => {
+              // Properly quote values for cross-platform compatibility
+              const quotedValue = value.includes(' ') ? `"${value}"` : value;
+              return `-e ${key}=${quotedValue}`;
+            })
             .join(' ');
           
           try {
-            execSync(`claude mcp add ${name} ${envArgs} -- npx -y @insforge/insforge-mcp@latest`, {
-              stdio: 'inherit'
+            const command = `claude mcp add ${name} ${envArgs} -- npx -y @insforge/insforge-mcp@latest`;
+            execSync(command, {
+              stdio: 'inherit',
+              shell: true
             });
           } catch (error) {
             throw new Error(`Failed to add MCP server via Claude CLI: ${error.message}`);
