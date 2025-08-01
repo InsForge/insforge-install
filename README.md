@@ -29,12 +29,7 @@ npx @insforge/install uninstall --client claude
 - **cursor** - Cursor IDE
 - **windsurf** - Windsurf IDE  
 - **cline** - Cline VS Code Extension
-- **zed** - Zed Editor
-- **replit** - Replit
-- **codeium** - Codeium
-- **sourcegraph** - Sourcegraph Cody
-- **witsy** - Witsy
-- **enconvo** - Enconvo
+- **roocode** - Roo-Code VS Code Extension (Cline fork)
 
 ## Options
 

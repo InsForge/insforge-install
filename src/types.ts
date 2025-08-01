@@ -1,14 +1,9 @@
 export type SupportedClient = 
   | 'claude'
-  | 'cline'
   | 'cursor' 
   | 'windsurf'
-  | 'witsy'
-  | 'enconvo'
-  | 'zed'
-  | 'replit'
-  | 'codeium'
-  | 'sourcegraph';
+  | 'cline'
+  | 'roocode';
 
 export interface InstallOptions {
   client: SupportedClient;
