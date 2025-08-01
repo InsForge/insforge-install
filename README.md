@@ -5,44 +5,58 @@ CLI tool for installing Insforge MCP servers across different AI clients.
 ## Installation & Usage
 
 ```bash
-# Interactive mode (will prompt for API key)
-npx @insforge/install
+# Install for specific clients with required API key and base URL
+npx @insforge/install --client claude-code --env API_KEY=YOUR_API_KEY --env API_BASE_URL=http://localhost:7130
+npx @insforge/install --client cursor --env API_KEY=YOUR_API_KEY --env API_BASE_URL=http://localhost:7130
+npx @insforge/install --client windsurf --env API_KEY=YOUR_API_KEY --env API_BASE_URL=http://localhost:7130
+npx @insforge/install --client cline --env API_KEY=YOUR_API_KEY --env API_BASE_URL=http://localhost:7130
+npx @insforge/install --client roocode --env API_KEY=YOUR_API_KEY --env API_BASE_URL=http://localhost:7130
 
-# Quick install with required API key
-npx @insforge/install --client claude --api-key YOUR_API_KEY
-
-# With custom base URL (API key still required)
-npx @insforge/install --client cursor --api-key YOUR_API_KEY --base-url http://localhost:7130
-
-# Uninstall
-npx @insforge/install uninstall --client claude
+# With custom base URL (e.g., production server)
+npx @insforge/install --client cursor --env API_KEY=YOUR_API_KEY --env API_BASE_URL=https://api.insforge.com
 ```
 
 ## Required Configuration
 
-- **API Key** (required): Your Insforge API key for authentication
-- **Base URL** (optional): Defaults to `http://localhost:7130`
+- **API_KEY** (required): Your Insforge API key for authentication
+- **API_BASE_URL** (optional): Defaults to `http://localhost:7130`
 
 ## Supported Clients
 
-- **claude** - Claude Desktop
-- **cursor** - Cursor IDE
-- **windsurf** - Windsurf IDE  
+- **claude-code** - Claude Desktop (uses `~/.claude/claude_mcp_config.json`)
+- **cursor** - Cursor IDE (uses `~/.cursor/mcp.json`)
+- **windsurf** - Windsurf IDE (uses `~/.codeium/windsurf/mcp_config.json`)
 - **cline** - Cline VS Code Extension
 - **roocode** - Roo-Code VS Code Extension (Cline fork)
 
 ## Options
 
 ```
---client <client>     Target AI client
---api-key <key>       Insforge API key
---base-url <url>      Insforge base URL (default: http://localhost:7130)
---force               Overwrite existing configuration
+--client <client>         Target AI client (required)
+--env KEY=VALUE          Environment variables (can be used multiple times)
+                         API_KEY is required
+                         API_BASE_URL is optional (default: http://localhost:7130)
 ```
 
 ## Examples
 
-See the [examples](./examples) directory for programmatic usage.
+### Basic Installation
+```bash
+# Install Insforge MCP for Claude Code
+npx @insforge/install --client claude-code --env API_KEY=your-api-key-here --env API_BASE_URL=http://localhost:7130
+
+# Install for Windsurf with production server
+npx @insforge/install --client windsurf --env API_KEY=your-api-key --env API_BASE_URL=https://api.insforge.com
+```
+
+### What This Does
+
+The installer will:
+1. Create or update the MCP configuration file for your chosen client
+2. Add the Insforge MCP server with your API credentials
+3. Configure it to run via `npx @insforge/insforge-mcp@latest`
+
+After installation, restart your AI client to load the Insforge MCP server.
 
 ## License
 
