@@ -12,6 +12,9 @@ on:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
     steps:
       - uses: actions/checkout@v4
       
@@ -48,12 +51,10 @@ jobs:
       
       - name: Create GitHub Release
         if: steps.version.outputs.changed == 'true'
-        uses: actions/create-release@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        uses: softprops/action-gh-release@v1
         with:
           tag_name: v${{ steps.version.outputs.package }}
-          release_name: Release v${{ steps.version.outputs.package }}
+          name: Release v${{ steps.version.outputs.package }}
           body: |
             ## Changes
             View commits: https://github.com/${{ github.repository }}/commits/main
@@ -64,3 +65,4 @@ jobs:
             ```
           draft: false
           prerelease: false
+          token: ${{ secrets.GITHUB_TOKEN }}

@@ -12,7 +12,7 @@ const SUPPORTED_CLIENTS = Object.keys(clientConfigs) as SupportedClient[];
 program
   .name('insforge-install')
   .description('Install Insforge MCP server for AI clients')
-  .version('0.1.0');
+  .version('0.2.0');
 
 program
   .command('install')
