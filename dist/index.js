@@ -76,7 +76,7 @@ import {
               logger.info("Removed existing insforge MCP installation.");
             } catch (removeError) {
               // It's okay if remove fails - the MCP might not exist
-              logger.info("No existing insforge MCP found or removal skipped.");
+              logger.info("No existing insforge MCP found");
             }
             
             // Now add the MCP server
