@@ -67,7 +67,21 @@ import {
             .join(' ');
           
           try {
+            // First try to remove existing insforge MCP if it exists
+            try {
+              execSync(`claude mcp remove ${name}`, {
+                stdio: 'pipe',
+                shell: true
+              });
+              logger.info("Removed existing insforge MCP installation.");
+            } catch (removeError) {
+              // It's okay if remove fails - the MCP might not exist
+              logger.info("No existing insforge MCP found or removal skipped.");
+            }
+            
+            // Now add the MCP server
             const command = `claude mcp add ${name} ${envArgs} -- npx -y @insforge/insforge-mcp@latest`;
+            logger.info("Adding insforge MCP server...");
             execSync(command, {
               stdio: 'inherit',
               shell: true
