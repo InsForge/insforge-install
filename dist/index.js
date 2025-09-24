@@ -89,6 +89,39 @@ import {
           } catch (error) {
             throw new Error(`Failed to add MCP server via Claude CLI: ${error.message}`);
           }
+        } else if (argv.client === "codex") {
+          // Use Codex CLI for Codex
+          const envArgs = Object.entries(envVars)
+            .map(([key, value]) => {
+              // Properly quote values for cross-platform compatibility
+              const quotedValue = value.includes(' ') ? `"${value}"` : value;
+              return `--env ${key}=${quotedValue}`;
+            })
+            .join(' ');
+          
+          try {
+            // First try to remove existing insforge MCP if it exists
+            try {
+              execSync(`codex mcp remove ${name}`, {
+                stdio: 'pipe',
+                shell: true
+              });
+              logger.info("Removed existing insforge MCP installation.");
+            } catch (removeError) {
+              // It's okay if remove fails - the MCP might not exist
+              logger.info("No existing insforge MCP found");
+            }
+            
+            // Now add the MCP server using codex CLI with --env flags
+            const command = `codex mcp add ${name} ${envArgs} -- npx -y @insforge/insforge-mcp@latest`;
+            logger.info("Adding insforge MCP server...");
+            execSync(command, {
+              stdio: 'inherit',
+              shell: true
+            });
+          } catch (error) {
+            throw new Error(`Failed to add MCP server via Codex CLI: ${error.message}`);
+          }
         } else if (argv.client === "cursor") {
           // Cursor uses mcpServers at root level
           if (!config.mcpServers) config.mcpServers = {};
@@ -112,7 +145,7 @@ import {
             }
           };
           writeConfig(config, argv.client);
-        } else if (argv.client === "cline" || argv.client === "roocode") {
+        } else if (argv.client === "cline" || argv.client === "roocode" || argv.client === "trae") {
           if (!config.mcpServers) config.mcpServers = {};
           config.mcpServers[name] = {
             command: "npx",
