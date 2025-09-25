@@ -56,7 +56,7 @@ npx @insforge/install --client windsurf --env API_KEY=your-api-key --env API_BAS
 The installer will:
 1. Create or update the MCP configuration file for your chosen client
 2. Add the Insforge MCP server with your API credentials
-3. Configure it to run via `npx @insforge/insforge-mcp@latest`
+3. Configure it to run via `npx @insforge/mcp@latest`
 
 After installation, restart your AI client to load the Insforge MCP server.
 
