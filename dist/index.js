@@ -62,14 +62,17 @@ import {
             .map(([key, value]) => {
               // Properly quote values for cross-platform compatibility
               const quotedValue = value.includes(' ') ? `"${value}"` : value;
-              return `-e ${key}=${quotedValue}`;
+              return `--env ${key}=${quotedValue}`;
             })
             .join(' ');
           
           try {
+            // Find claude CLI path
+            const claudePath = process.env.HOME ? `${process.env.HOME}/.claude/local/claude` : 'claude';
+
             // First try to remove existing insforge MCP if it exists
             try {
-              execSync(`claude mcp remove ${name}`, {
+              execSync(`${claudePath} mcp remove ${name}`, {
                 stdio: 'pipe',
                 shell: true
               });
@@ -78,9 +81,9 @@ import {
               // It's okay if remove fails - the MCP might not exist
               logger.info("No existing insforge MCP found");
             }
-            
+
             // Now add the MCP server
-            const command = `claude mcp add ${name} ${envArgs} -- npx -y @insforge/mcp@latest`;
+            const command = `${claudePath} mcp add ${name} ${envArgs} -- npx -y @insforge/mcp@latest`;
             logger.info("Adding insforge MCP server...");
             execSync(command, {
               stdio: 'inherit',
