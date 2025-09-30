@@ -6,7 +6,9 @@ import {
     writeConfig
   } from "./utils.js";
   import { execSync } from 'child_process';
-  
+  import os from 'os';
+  import path from 'path';
+
   import yargs from "yargs";
   import { hideBin } from "yargs/helpers";
   
@@ -57,19 +59,21 @@ import {
         // Handle different config structures for different clients
         if (argv.client === "claude-code") {
           // Use Claude CLI for Claude Code
+          const homeDir = os.homedir();
+          const isWindows = process.platform === 'win32';
+          const claudePath = isWindows
+            ? path.join(homeDir, '.claude', 'local', 'claude.exe')
+            : path.join(homeDir, '.claude', 'local', 'claude');
+
           const envArgs = Object.entries(envVars)
             .filter(([key]) => key !== 'CLIENT_NAME')
-            .map(([key, value]) => {
-              // Properly quote values for cross-platform compatibility
-              const quotedValue = value.includes(' ') ? `"${value}"` : value;
-              return `-e ${key}=${quotedValue}`;
-            })
+            .map(([key, value]) => `-e ${key}=${value}`)
             .join(' ');
-          
+
           try {
             // First try to remove existing insforge MCP if it exists
             try {
-              execSync(`claude mcp remove ${name}`, {
+              execSync(`"${claudePath}" mcp remove ${name}`, {
                 stdio: 'pipe',
                 shell: true
               });
@@ -78,9 +82,9 @@ import {
               // It's okay if remove fails - the MCP might not exist
               logger.info("No existing insforge MCP found");
             }
-            
+
             // Now add the MCP server
-            const command = `claude mcp add ${name} ${envArgs} -- npx -y @insforge/mcp@latest`;
+            const command = `"${claudePath}" mcp add ${name} ${envArgs} -- npx -y @insforge/mcp@latest`;
             logger.info("Adding insforge MCP server...");
             execSync(command, {
               stdio: 'inherit',
