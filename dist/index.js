@@ -24,6 +24,10 @@ import {
       type: "string",
       description: "Environment variables as key=value pairs (can be used multiple times). API_KEY is required.",
       array: true
+    }).option("dev", {
+      type: "boolean",
+      description: "Install dev version (@insforge/mcp@dev) instead of latest",
+      default: false
     });
   }
   async function handler(argv) {
@@ -51,6 +55,7 @@ import {
       envVars.API_BASE_URL = "http://localhost:7130";
     }
     const name = "insforge";
+    const mcpVersion = argv.dev ? "@insforge/mcp@dev" : "@insforge/mcp@latest";
     const ready = true; // Auto-confirm for simplified installation
     if (ready) {
       try {
@@ -84,8 +89,8 @@ import {
             }
 
             // Now add the MCP server
-            const command = `"${claudePath}" mcp add ${name} ${envArgs} -- npx -y @insforge/mcp@latest`;
-            logger.info("Adding insforge MCP server...");
+            const command = `"${claudePath}" mcp add ${name} ${envArgs} -- npx -y ${mcpVersion}`;
+            logger.info(`Adding insforge MCP server (${mcpVersion})...`);
             execSync(command, {
               stdio: 'inherit',
               shell: true
@@ -117,8 +122,8 @@ import {
             }
             
             // Now add the MCP server using codex CLI with --env flags
-            const command = `codex mcp add ${name} ${envArgs} -- npx -y @insforge/mcp@latest`;
-            logger.info("Adding insforge MCP server...");
+            const command = `codex mcp add ${name} ${envArgs} -- npx -y ${mcpVersion}`;
+            logger.info(`Adding insforge MCP server (${mcpVersion})...`);
             execSync(command, {
               stdio: 'inherit',
               shell: true
@@ -131,7 +136,7 @@ import {
           if (!config.mcpServers) config.mcpServers = {};
           config.mcpServers[name] = {
             command: "npx",
-            args: ["-y", "@insforge/mcp@latest"],
+            args: ["-y", mcpVersion],
             env: {
               API_KEY: envVars.API_KEY,
               API_BASE_URL: envVars.API_BASE_URL
@@ -142,7 +147,7 @@ import {
           if (!config.mcpServers) config.mcpServers = {};
           config.mcpServers[name] = {
             command: "npx",
-            args: ["-y", "@insforge/mcp@latest"],
+            args: ["-y", mcpVersion],
             env: {
               API_KEY: envVars.API_KEY,
               API_BASE_URL: envVars.API_BASE_URL
@@ -153,7 +158,7 @@ import {
           if (!config.mcpServers) config.mcpServers = {};
           config.mcpServers[name] = {
             command: "npx",
-            args: ["-y", "@insforge/mcp@latest"],
+            args: ["-y", mcpVersion],
             env: {
               API_KEY: envVars.API_KEY,
               API_BASE_URL: envVars.API_BASE_URL
