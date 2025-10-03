@@ -56,8 +56,10 @@ import {
     }
     const name = "insforge";
     const mcpVersion = argv.dev ? "@insforge/mcp@dev" : "@insforge/mcp@latest";
-    try {
-      const config = readConfig(argv.client);
+    const ready = true; // Auto-confirm for simplified installation
+    if (ready) {
+      try {
+        const config = readConfig(argv.client);
         
         // Handle different config structures for different clients
         if (argv.client === "claude-code") {
@@ -87,7 +89,7 @@ import {
             }
 
             // Now add the MCP server
-            const command = `"${claudePath}" mcp add ${name} -y ${envArgs} -- npx -y ${mcpVersion}`;
+            const command = `"${claudePath}" mcp add ${name} ${envArgs} -- npx -y ${mcpVersion}`;
             logger.info(`Adding insforge MCP server (${mcpVersion})...`);
             execSync(command, {
               stdio: 'inherit',
@@ -164,9 +166,10 @@ import {
           };
           writeConfig(config, argv.client);
         }
-      logger.box(green(`Successfully installed Insforge MCP server in ${argv.client}.`));
-    } catch (e) {
-      logger.error(red(e.message));
+        logger.box(green(`Successfully installed Insforge MCP server in ${argv.client}.`));
+      } catch (e) {
+        logger.error(red(e.message));
+      }
     }
   }
   
