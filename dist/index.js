@@ -87,7 +87,7 @@ import {
             }
 
             // Now add the MCP server
-            const command = `"${claudePath}" mcp add ${name} ${envArgs} -- npx -y ${mcpVersion}`;
+            const command = `"${claudePath}" mcp add ${name} -y ${envArgs} -- npx -y ${mcpVersion}`;
             logger.info(`Adding insforge MCP server (${mcpVersion})...`);
             execSync(command, {
               stdio: 'inherit',
