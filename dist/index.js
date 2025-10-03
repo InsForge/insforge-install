@@ -56,10 +56,8 @@ import {
     }
     const name = "insforge";
     const mcpVersion = argv.dev ? "@insforge/mcp@dev" : "@insforge/mcp@latest";
-    const ready = true; // Auto-confirm for simplified installation
-    if (ready) {
-      try {
-        const config = readConfig(argv.client);
+    try {
+      const config = readConfig(argv.client);
         
         // Handle different config structures for different clients
         if (argv.client === "claude-code") {
@@ -165,11 +163,10 @@ import {
             }
           };
           writeConfig(config, argv.client);
-        }
-        logger.box(green(`Successfully installed Insforge MCP server in ${argv.client}.`));
-      } catch (e) {
-        logger.error(red(e.message));
       }
+      logger.box(green(`Successfully installed Insforge MCP server in ${argv.client}.`));
+    } catch (e) {
+      logger.error(red(e.message));
     }
   }
   
