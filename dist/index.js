@@ -58,44 +58,28 @@ import {
     const mcpVersion = argv.dev ? "@insforge/mcp@dev" : "@insforge/mcp@latest";
     try {
       const config = readConfig(argv.client);
-        
+
         // Handle different config structures for different clients
         if (argv.client === "claude-code") {
-          // Use Claude CLI for Claude Code
-          const homeDir = os.homedir();
+          // Claude Code uses mcpServers at root level
+          if (!config.mcpServers) config.mcpServers = {};
           const isWindows = process.platform === 'win32';
-          const claudePath = isWindows
-            ? path.join(homeDir, 'AppData', 'Roaming', 'npm', 'claude')
-            : path.join(homeDir, '.claude', 'local', 'claude');
-
-          const envArgs = Object.entries(envVars)
-            .filter(([key]) => key !== 'CLIENT_NAME')
-            .map(([key, value]) => `-e ${key}=${value}`)
-            .join(' ');
-
-          try {
-            // First try to remove existing insforge MCP if it exists
-            try {
-              execSync(`"${claudePath}" mcp remove ${name}`, {
-                stdio: 'pipe',
-                shell: true
-              });
-              logger.info("Removed existing insforge MCP installation.");
-            } catch (removeError) {
-              // It's okay if remove fails - the MCP might not exist
-              logger.info("No existing insforge MCP found");
+          config.mcpServers[name] = isWindows ? {
+            command: "cmd",
+            args: ["/c", "npx", "-y", mcpVersion],
+            env: {
+              API_KEY: envVars.API_KEY,
+              API_BASE_URL: envVars.API_BASE_URL
             }
-
-            // Now add the MCP server
-            const command = `"${claudePath}" mcp add ${name} ${envArgs} -- npx -y ${mcpVersion}`;
-            logger.info(`Adding insforge MCP server (${mcpVersion})...`);
-            execSync(command, {
-              stdio: 'inherit',
-              shell: true
-            });
-          } catch (error) {
-            throw new Error(`Failed to add MCP server via Claude CLI: ${error.message}`);
-          }
+          } : {
+            command: "npx",
+            args: ["-y", mcpVersion],
+            env: {
+              API_KEY: envVars.API_KEY,
+              API_BASE_URL: envVars.API_BASE_URL
+            }
+          };
+          writeConfig(config, argv.client);
         } else if (argv.client === "codex") {
           // Use Codex CLI for Codex
           const homeDir = os.homedir();
