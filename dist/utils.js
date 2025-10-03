@@ -28,10 +28,10 @@ var platformPaths = {
 var platform = process.platform;
 var { baseDir, vscodePath } = platformPaths[platform];
 var clientPaths = {
- // "claude-code": { 
- //   type: "file", 
-//    path: path.join(homeDir, ".claude", "claude_mcp_config.json") 
-//  },
+  "claude-code": { 
+    type: "file", 
+    path: path.join(homeDir, ".claude", "claude_mcp_config.json") 
+  },
   cursor: {
     type: "file",
     path: path.join(homeDir, ".cursor", "mcp.json"),
