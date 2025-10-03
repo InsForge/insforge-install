@@ -99,10 +99,15 @@ import {
             }
           }
 
-          // Set enableAllProjectMcpServers to true (overwrite if needed)
-          settings.enableAllProjectMcpServers = true;
+          // Add "insforge" to enabledMcpjsonServers if not already present
+          if (!settings.enabledMcpjsonServers) {
+            settings.enabledMcpjsonServers = [];
+          }
+          if (!settings.enabledMcpjsonServers.includes("insforge")) {
+            settings.enabledMcpjsonServers.push("insforge");
+          }
           fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
-          logger.info("Set enableAllProjectMcpServers: true in .claude/settings.local.json");
+          logger.info("Added \"insforge\" to enabledMcpjsonServers in .claude/settings.local.json");
         } else if (argv.client === "codex") {
           // Use Codex CLI for Codex
           const homeDir = os.homedir();
