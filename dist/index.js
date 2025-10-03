@@ -98,18 +98,22 @@ import {
           }
         } else if (argv.client === "codex") {
           // Use Codex CLI for Codex
+          const homeDir = os.homedir();
+          const isWindows = process.platform === 'win32';
+          const codexPath = isWindows
+            ? path.join(homeDir, 'AppData', 'Roaming', 'npm', 'codex.cmd')
+            : 'codex';
+
           const envArgs = Object.entries(envVars)
-            .map(([key, value]) => {
-              // Properly quote values for cross-platform compatibility
-              const quotedValue = value.includes(' ') ? `"${value}"` : value;
-              return `--env ${key}=${quotedValue}`;
-            })
+            .filter(([key]) => key !== 'CLIENT_NAME')
+            .map(([key, value]) => `--env ${key}=${value}`)
             .join(' ');
-          
+
           try {
             // First try to remove existing insforge MCP if it exists
             try {
-              execSync(`codex mcp remove ${name}`, {
+              const removeCmd = isWindows ? `"${codexPath}" mcp remove ${name}` : `codex mcp remove ${name}`;
+              execSync(removeCmd, {
                 stdio: 'pipe',
                 shell: true
               });
@@ -118,9 +122,11 @@ import {
               // It's okay if remove fails - the MCP might not exist
               logger.info("No existing insforge MCP found");
             }
-            
+
             // Now add the MCP server using codex CLI with --env flags
-            const command = `codex mcp add ${name} ${envArgs} -- npx -y ${mcpVersion}`;
+            const command = isWindows
+              ? `"${codexPath}" mcp add ${name} ${envArgs} -- npx -y ${mcpVersion}`
+              : `codex mcp add ${name} ${envArgs} -- npx -y ${mcpVersion}`;
             logger.info(`Adding insforge MCP server (${mcpVersion})...`);
             execSync(command, {
               stdio: 'inherit',
