@@ -1,6 +1,6 @@
 {
   "name": "@insforge/install",
-  "version": "0.0.31",
+  "version": "0.0.33",
   "description": "CLI tool for installing Insforge MCP servers across different AI clients",
   "type": "module",
   "main": "dist/index.js",

@@ -80,6 +80,29 @@ import {
             }
           };
           writeConfig(config, argv.client);
+
+          // Create or update .claude/settings.local.json with enableAllProjectMcpServers
+          const fs = await import('fs');
+          const claudeDir = path.join(process.cwd(), '.claude');
+          const settingsPath = path.join(claudeDir, 'settings.local.json');
+
+          if (!fs.existsSync(claudeDir)) {
+            fs.mkdirSync(claudeDir, { recursive: true });
+          }
+
+          let settings = {};
+          if (fs.existsSync(settingsPath)) {
+            try {
+              settings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
+            } catch (error) {
+              logger.warn(`Could not parse existing settings.local.json: ${error.message}`);
+            }
+          }
+
+          // Set enableAllProjectMcpServers to true (overwrite if needed)
+          settings.enableAllProjectMcpServers = true;
+          fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
+          logger.info("Set enableAllProjectMcpServers: true in .claude/settings.local.json");
         } else if (argv.client === "codex") {
           // Use Codex CLI for Codex
           const homeDir = os.homedir();
