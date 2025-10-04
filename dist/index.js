@@ -24,6 +24,10 @@ import {
       type: "string",
       description: "Environment variables as key=value pairs (can be used multiple times). API_KEY is required.",
       array: true
+    }).option("dev", {
+      type: "boolean",
+      description: "Install dev version (@insforge/mcp@dev) instead of latest",
+      default: false
     });
   }
   async function handler(argv) {
@@ -51,29 +55,77 @@ import {
       envVars.API_BASE_URL = "http://localhost:7130";
     }
     const name = "insforge";
-    const ready = true; // Auto-confirm for simplified installation
-    if (ready) {
-      try {
-        const config = readConfig(argv.client);
-        
+    const mcpVersion = argv.dev ? "@insforge/mcp@dev" : "@insforge/mcp@latest";
+    try {
+      const config = readConfig(argv.client);
+
         // Handle different config structures for different clients
         if (argv.client === "claude-code") {
-          // Use Claude CLI for Claude Code
+          // Claude Code uses mcpServers at root level
+          if (!config.mcpServers) config.mcpServers = {};
+          const isWindows = process.platform === 'win32';
+          config.mcpServers[name] = isWindows ? {
+            command: "cmd",
+            args: ["/c", "npx", "-y", mcpVersion],
+            env: {
+              API_KEY: envVars.API_KEY,
+              API_BASE_URL: envVars.API_BASE_URL
+            }
+          } : {
+            command: "npx",
+            args: ["-y", mcpVersion],
+            env: {
+              API_KEY: envVars.API_KEY,
+              API_BASE_URL: envVars.API_BASE_URL
+            }
+          };
+          writeConfig(config, argv.client);
+
+          // Create or update .claude/settings.local.json with enableAllProjectMcpServers
+          const fs = await import('fs');
+          const claudeDir = path.join(process.cwd(), '.claude');
+          const settingsPath = path.join(claudeDir, 'settings.local.json');
+
+          if (!fs.existsSync(claudeDir)) {
+            fs.mkdirSync(claudeDir, { recursive: true });
+          }
+
+          let settings = {};
+          if (fs.existsSync(settingsPath)) {
+            try {
+              settings = JSON.parse(fs.readFileSync(settingsPath, 'utf8'));
+            } catch (error) {
+              logger.warn(`Could not parse existing settings.local.json: ${error.message}`);
+            }
+          }
+
+          // Add "insforge" to enabledMcpjsonServers if not already present
+          if (!settings.enabledMcpjsonServers) {
+            settings.enabledMcpjsonServers = [];
+          }
+          if (!settings.enabledMcpjsonServers.includes("insforge")) {
+            settings.enabledMcpjsonServers.push("insforge");
+          }
+          fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
+          logger.info("Added \"insforge\" to enabledMcpjsonServers in .claude/settings.local.json");
+        } else if (argv.client === "codex") {
+          // Use Codex CLI for Codex
           const homeDir = os.homedir();
           const isWindows = process.platform === 'win32';
-          const claudePath = isWindows
-            ? path.join(homeDir, '.claude', 'local', 'claude.exe')
-            : path.join(homeDir, '.claude', 'local', 'claude');
+          const codexPath = isWindows
+            ? path.join(homeDir, 'AppData', 'Roaming', 'npm', 'codex.cmd')
+            : 'codex';
 
           const envArgs = Object.entries(envVars)
             .filter(([key]) => key !== 'CLIENT_NAME')
-            .map(([key, value]) => `-e ${key}=${value}`)
+            .map(([key, value]) => `--env ${key}=${value}`)
             .join(' ');
 
           try {
             // First try to remove existing insforge MCP if it exists
             try {
-              execSync(`"${claudePath}" mcp remove ${name}`, {
+              const removeCmd = isWindows ? `"${codexPath}" mcp remove ${name}` : `codex mcp remove ${name}`;
+              execSync(removeCmd, {
                 stdio: 'pipe',
                 shell: true
               });
@@ -83,42 +135,11 @@ import {
               logger.info("No existing insforge MCP found");
             }
 
-            // Now add the MCP server
-            const command = `"${claudePath}" mcp add ${name} ${envArgs} -- npx -y @insforge/mcp@latest`;
-            logger.info("Adding insforge MCP server...");
-            execSync(command, {
-              stdio: 'inherit',
-              shell: true
-            });
-          } catch (error) {
-            throw new Error(`Failed to add MCP server via Claude CLI: ${error.message}`);
-          }
-        } else if (argv.client === "codex") {
-          // Use Codex CLI for Codex
-          const envArgs = Object.entries(envVars)
-            .map(([key, value]) => {
-              // Properly quote values for cross-platform compatibility
-              const quotedValue = value.includes(' ') ? `"${value}"` : value;
-              return `--env ${key}=${quotedValue}`;
-            })
-            .join(' ');
-          
-          try {
-            // First try to remove existing insforge MCP if it exists
-            try {
-              execSync(`codex mcp remove ${name}`, {
-                stdio: 'pipe',
-                shell: true
-              });
-              logger.info("Removed existing insforge MCP installation.");
-            } catch (removeError) {
-              // It's okay if remove fails - the MCP might not exist
-              logger.info("No existing insforge MCP found");
-            }
-            
             // Now add the MCP server using codex CLI with --env flags
-            const command = `codex mcp add ${name} ${envArgs} -- npx -y @insforge/mcp@latest`;
-            logger.info("Adding insforge MCP server...");
+            const command = isWindows
+              ? `"${codexPath}" mcp add ${name} ${envArgs} -- npx -y ${mcpVersion}`
+              : `codex mcp add ${name} ${envArgs} -- npx -y ${mcpVersion}`;
+            logger.info(`Adding insforge MCP server (${mcpVersion})...`);
             execSync(command, {
               stdio: 'inherit',
               shell: true
@@ -131,7 +152,7 @@ import {
           if (!config.mcpServers) config.mcpServers = {};
           config.mcpServers[name] = {
             command: "npx",
-            args: ["-y", "@insforge/mcp@latest"],
+            args: ["-y", mcpVersion],
             env: {
               API_KEY: envVars.API_KEY,
               API_BASE_URL: envVars.API_BASE_URL
@@ -142,7 +163,7 @@ import {
           if (!config.mcpServers) config.mcpServers = {};
           config.mcpServers[name] = {
             command: "npx",
-            args: ["-y", "@insforge/mcp@latest"],
+            args: ["-y", mcpVersion],
             env: {
               API_KEY: envVars.API_KEY,
               API_BASE_URL: envVars.API_BASE_URL
@@ -153,18 +174,17 @@ import {
           if (!config.mcpServers) config.mcpServers = {};
           config.mcpServers[name] = {
             command: "npx",
-            args: ["-y", "@insforge/mcp@latest"],
+            args: ["-y", mcpVersion],
             env: {
               API_KEY: envVars.API_KEY,
               API_BASE_URL: envVars.API_BASE_URL
             }
           };
           writeConfig(config, argv.client);
-        }
-        logger.box(green(`Successfully installed Insforge MCP server in ${argv.client}.`));
-      } catch (e) {
-        logger.error(red(e.message));
       }
+      logger.box(green(`Successfully installed Insforge MCP server in ${argv.client}.`));
+    } catch (e) {
+      logger.error(red(e.message));
     }
   }
   
