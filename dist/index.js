@@ -106,6 +106,14 @@ import {
           if (!settings.enabledMcpjsonServers.includes("insforge")) {
             settings.enabledMcpjsonServers.push("insforge");
           }
+
+          // Remove "insforge" from disabledMcpjsonServers if present
+          if (settings.disabledMcpjsonServers && Array.isArray(settings.disabledMcpjsonServers)) {
+            settings.disabledMcpjsonServers = settings.disabledMcpjsonServers.filter(
+              (server) => server !== "insforge"
+            );
+          }
+
           fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2));
           logger.info("Added \"insforge\" to enabledMcpjsonServers in .claude/settings.local.json");
         } else if (argv.client === "codex") {
