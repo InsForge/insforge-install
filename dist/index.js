@@ -13,7 +13,48 @@ import {
   import { hideBin } from "yargs/helpers";
   
   import pc from "picocolors";
-  var { green, red } = pc;
+  var { green, red, yellow, cyan } = pc;
+
+  // Section header helper
+  const LINE = '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━';
+  function printHeader(text) {
+    console.log();
+    console.log(LINE);
+    console.log(`  ${text}`);
+    console.log(LINE);
+    console.log();
+  }
+
+  // ASCII art logo for InsForge
+  const INSFORGE_LOGO = `
+██╗███╗   ██╗███████╗███████╗ ██████╗ ██████╗  ██████╗ ███████╗
+██║████╗  ██║██╔════╝██╔════╝██╔═══██╗██╔══██╗██╔════╝ ██╔════╝
+██║██╔██╗ ██║███████╗█████╗  ██║   ██║██████╔╝██║  ███╗█████╗
+██║██║╚██╗██║╚════██║██╔══╝  ██║   ██║██╔══██╗██║   ██║██╔══╝
+██║██║ ╚████║███████║██║     ╚██████╔╝██║  ██║╚██████╔╝███████╗
+╚═╝╚═╝  ╚═══╝╚══════╝╚═╝      ╚═════╝ ╚═╝  ╚═╝ ╚═════╝ ╚══════╝
+`;
+
+  function printPostInstallMessage() {
+    console.log(INSFORGE_LOGO);
+    console.log(green('✓ InsForge MCP is now configured!'));
+    console.log();
+    console.log('Next steps:');
+    console.log('  1. Restart your coding agent to load InsForge');
+    console.log('  2. Try these commands in your agent:');
+    console.log();
+    console.log(`     ${yellow('"Create a posts table with title, content, and author"')}`);
+    console.log('     (Sets up your database schema)');
+    console.log();
+    console.log(`     ${yellow('"Add image upload for user profiles"')}`);
+    console.log('     (Creates storage bucket and handles file uploads)');
+    console.log();
+    console.log('Learn more:');
+    console.log('  📚 Documentation: https://docs.insforge.dev/introduction');
+    console.log('  💬 Discord: https://discord.com/invite/MPxwj5xVvW');
+    console.log('  ⭐ GitHub: https://github.com/insforge/insforge');
+    console.log();
+  }
   function builder(yargs2) {
     return yargs2.option("client", {
       type: "string",
@@ -57,6 +98,10 @@ import {
     const name = "insforge";
     const mcpVersion = argv.dev ? "@insforge/mcp@dev" : "@insforge/mcp@latest";
     try {
+      printHeader('InsForge MCP Installer');
+      logger.info(`Setting up MCP for ${cyan(argv.client)}...`);
+
+      printHeader(`Configuring ${argv.client}`);
       const config = readConfig(argv.client);
 
         // Handle different config structures for different clients
@@ -191,59 +236,58 @@ import {
           writeConfig(config, argv.client);
       }
 
-      // Fetch instructions documentation once (only in dev mode)
-      if (argv.dev) {
-        let instructionsContent = null;
-        try {
-          const fetch = (await import('node-fetch')).default;
-          const fs = await import('fs');
-          const apiBaseUrl = envVars.API_BASE_URL || "http://localhost:7130";
-          const response = await fetch(`${apiBaseUrl}/api/docs/instructions`);
+      // Fetch instructions documentation and save to appropriate files
+      let instructionsContent = null;
+      try {
+        const fetch = (await import('node-fetch')).default;
+        const fs = await import('fs');
+        const apiBaseUrl = envVars.API_BASE_URL || "http://localhost:7130";
+        const response = await fetch(`${apiBaseUrl}/api/docs/instructions`);
 
-          if (response.ok) {
-            const result = await response.json();
-            if (result && result.content) {
-              instructionsContent = result.content;
-            }
+        if (response.ok) {
+          const result = await response.json();
+          if (result && result.content) {
+            instructionsContent = result.content;
           }
-        } catch (fetchError) {
-          logger.warn(`Could not download instructions: ${fetchError.message}`);
         }
+      } catch (fetchError) {
+        logger.warn(`Could not download instructions: ${fetchError.message}`);
+      }
 
-        // Save instructions to appropriate files based on client
-        if (instructionsContent) {
-          const fs = await import('fs');
-          const frontmatter = `---
+      // Save instructions to appropriate files based on client
+      if (instructionsContent) {
+        const fs = await import('fs');
+        const frontmatter = `---
 description: Instructions building apps with MCP
 globs: *
 alwaysApply: true
 ---
 
 `;
-          const contentWithFrontmatter = frontmatter + instructionsContent;
+        const contentWithFrontmatter = frontmatter + instructionsContent;
 
-          // Save CLAUDE.md for claude-code client
-          if (argv.client === "claude-code") {
-            const claudeMdPath = path.join(process.cwd(), 'CLAUDE.md');
-            fs.writeFileSync(claudeMdPath, contentWithFrontmatter, 'utf-8');
-            logger.info(`Saved instructions to: ${claudeMdPath}`);
+        // Save CLAUDE.md for claude-code client
+        if (argv.client === "claude-code") {
+          const claudeMdPath = path.join(process.cwd(), 'CLAUDE.md');
+          fs.writeFileSync(claudeMdPath, contentWithFrontmatter, 'utf-8');
+          logger.info(`Saved instructions to: ${claudeMdPath}`);
+        }
+
+        // Save cursor rules for cursor client
+        if (argv.client === "cursor") {
+          const cursorRulesDir = path.join(process.cwd(), '.cursor', 'rules');
+          const cursorRulesPath = path.join(cursorRulesDir, 'cursor-rules.mdc');
+
+          if (!fs.existsSync(cursorRulesDir)) {
+            fs.mkdirSync(cursorRulesDir, { recursive: true });
           }
-
-          // Save cursor rules for cursor client
-          if (argv.client === "cursor") {
-            const cursorRulesDir = path.join(process.cwd(), '.cursor', 'rules');
-            const cursorRulesPath = path.join(cursorRulesDir, 'cursor-rules.mdc');
-
-            if (!fs.existsSync(cursorRulesDir)) {
-              fs.mkdirSync(cursorRulesDir, { recursive: true });
-            }
-            fs.writeFileSync(cursorRulesPath, contentWithFrontmatter, 'utf-8');
-            logger.info(`Saved cursor rules to: ${cursorRulesPath}`);
-          }
+          fs.writeFileSync(cursorRulesPath, contentWithFrontmatter, 'utf-8');
+          logger.info(`Saved cursor rules to: ${cursorRulesPath}`);
         }
       }
 
-      logger.box(green(`Successfully installed Insforge MCP server in ${argv.client}.`));
+      printHeader('Setup Complete!');
+      printPostInstallMessage();
     } catch (e) {
       logger.error(red(e.message));
     }
