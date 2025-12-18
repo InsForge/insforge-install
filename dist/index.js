@@ -254,7 +254,7 @@ import {
         logger.warn(`Could not download instructions: ${fetchError.message}`);
       }
 
-      // Save instructions to appropriate files based on client
+      // Save instructions to agent.md for all clients
       if (instructionsContent) {
         const fs = await import('fs');
         const frontmatter = `---
@@ -265,25 +265,9 @@ alwaysApply: true
 
 `;
         const contentWithFrontmatter = frontmatter + instructionsContent;
-
-        // Save CLAUDE.md for claude-code client
-        if (argv.client === "claude-code") {
-          const claudeMdPath = path.join(process.cwd(), 'CLAUDE.md');
-          fs.writeFileSync(claudeMdPath, contentWithFrontmatter, 'utf-8');
-          logger.info(`Saved instructions to: ${claudeMdPath}`);
-        }
-
-        // Save cursor rules for cursor client
-        if (argv.client === "cursor") {
-          const cursorRulesDir = path.join(process.cwd(), '.cursor', 'rules');
-          const cursorRulesPath = path.join(cursorRulesDir, 'cursor-rules.mdc');
-
-          if (!fs.existsSync(cursorRulesDir)) {
-            fs.mkdirSync(cursorRulesDir, { recursive: true });
-          }
-          fs.writeFileSync(cursorRulesPath, contentWithFrontmatter, 'utf-8');
-          logger.info(`Saved cursor rules to: ${cursorRulesPath}`);
-        }
+        const agentsMdPath = path.join(process.cwd(), 'AGENTS.md');
+        fs.writeFileSync(agentsMdPath, contentWithFrontmatter, 'utf-8');
+        logger.info(`Saved instructions to: ${agentsMdPath}`);
       }
 
       printHeader('Setup Complete!');
