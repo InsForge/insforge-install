@@ -223,7 +223,7 @@ import {
             }
           };
           writeConfig(config, argv.client);
-        } else if (argv.client === "cline" || argv.client === "roocode" || argv.client === "trae") {
+        } else if (argv.client === "cline" || argv.client === "roocode" || argv.client === "trae" || argv.client === "qoder") {
           if (!config.mcpServers) config.mcpServers = {};
           config.mcpServers[name] = {
             command: "npx",
@@ -234,6 +234,38 @@ import {
             }
           };
           writeConfig(config, argv.client);
+      } else if (argv.client === "copilot") {
+          // Copilot uses "servers" instead of "mcpServers"
+          const fs = await import('fs');
+          const vscodeDir = path.join(process.cwd(), '.vscode');
+          const mcpConfigPath = path.join(vscodeDir, 'mcp.json');
+
+          if (!fs.existsSync(vscodeDir)) {
+            fs.mkdirSync(vscodeDir, { recursive: true });
+          }
+
+          let copilotConfig = { servers: {} };
+          if (fs.existsSync(mcpConfigPath)) {
+            try {
+              copilotConfig = JSON.parse(fs.readFileSync(mcpConfigPath, 'utf8'));
+              if (!copilotConfig.servers) copilotConfig.servers = {};
+            } catch (error) {
+              logger.warn(`Could not parse existing mcp.json: ${error.message}`);
+              copilotConfig = { servers: {} };
+            }
+          }
+
+          copilotConfig.servers[name] = {
+            command: "npx",
+            args: ["-y", mcpVersion],
+            env: {
+              API_KEY: envVars.API_KEY,
+              API_BASE_URL: envVars.API_BASE_URL
+            }
+          };
+
+          fs.writeFileSync(mcpConfigPath, JSON.stringify(copilotConfig, null, 2));
+          logger.info(`Configured Copilot MCP at: ${mcpConfigPath}`);
       }
 
       // Fetch instructions documentation and save to appropriate files

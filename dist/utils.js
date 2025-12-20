@@ -56,6 +56,14 @@ var clientPaths = {
   codex: {
     type: "file",
     path: path.join(homeDir, ".codex", "mcp_config.json")
+  },
+  copilot: {
+    type: "file",
+    path: path.join(process.cwd(), ".vscode", "mcp.json")
+  },
+  qoder: {
+    type: "file",
+    path: path.join(baseDir, "Qoder", "SharedClientCache", "mcp.json")
   }
 };
 var clientNames = Object.keys(clientPaths);
