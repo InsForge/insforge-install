@@ -64,6 +64,10 @@ var clientPaths = {
   qoder: {
     type: "file",
     path: path.join(baseDir, "Qoder", "SharedClientCache", "mcp.json")
+  },
+  antigravity: {
+    type: "file",
+    path: path.join(homeDir, ".gemini", "antigravity", "mcp_config.json")
   }
 };
 var clientNames = Object.keys(clientPaths);

@@ -13,6 +13,7 @@ npx @insforge/install --client cline --env API_KEY=YOUR_API_KEY --env API_BASE_U
 npx @insforge/install --client roocode --env API_KEY=YOUR_API_KEY --env API_BASE_URL=http://localhost:7130
 npx @insforge/install --client codex --env API_KEY=YOUR_API_KEY --env API_BASE_URL=http://localhost:7130
 npx @insforge/install --client trae --env API_KEY=YOUR_API_KEY --env API_BASE_URL=http://localhost:7130
+npx @insforge/install --client antigravity --env API_KEY=YOUR_API_KEY --env API_BASE_URL=http://localhost:7130
 
 # Install dev version for testing (uses @insforge/mcp@dev)
 npx @insforge/install --client cursor --env API_KEY=YOUR_API_KEY --env API_BASE_URL=http://localhost:7130 --dev
@@ -33,6 +34,11 @@ npx @insforge/install --client cursor --env API_KEY=YOUR_API_KEY --env API_BASE_
 - **windsurf** - Windsurf IDE (uses `~/.codeium/windsurf/mcp_config.json`)
 - **cline** - Cline VS Code Extension (uses `~/Library/Application Support/Code/User/globalStorage/saoudrizwan.claude-dev/settings/cline_mcp_settings.json` on macOS)
 - **roocode** - Roo-Code VS Code Extension (uses `~/Library/Application Support/Code/User/globalStorage/rooveterinaryinc.roocline/settings/mcp_settings.json` on macOS)
+- **codex** - Codex CLI (uses `~/.codex/mcp_config.json`)
+- **trae** - Trae IDE (uses `~/Library/Application Support/Trae/User/mcp.json` on macOS)
+- **qoder** - Qoder IDE (uses `~/Library/Application Support/Qoder/SharedClientCache/mcp.json` on macOS)
+- **copilot** - GitHub Copilot (uses `.vscode/mcp.json` in project)
+- **antigravity** - Antigravity (uses `~/.gemini/antigravity/mcp_config.json`)
 
 ## Options
 

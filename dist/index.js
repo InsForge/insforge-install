@@ -266,6 +266,22 @@ import {
 
           fs.writeFileSync(mcpConfigPath, JSON.stringify(copilotConfig, null, 2));
           logger.info(`Configured Copilot MCP at: ${mcpConfigPath}`);
+      } else if (argv.client === "antigravity") {
+          // Antigravity uses args instead of env vars
+          if (!config.mcpServers) config.mcpServers = {};
+          config.mcpServers[name] = {
+            command: "npx",
+            args: [
+              "-y",
+              mcpVersion,
+              "--api_key",
+              envVars.API_KEY,
+              "--api_base_url",
+              envVars.API_BASE_URL
+            ],
+            env: {}
+          };
+          writeConfig(config, argv.client);
       }
 
       // Fetch instructions documentation and save to appropriate files
