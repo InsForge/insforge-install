@@ -1,6 +1,6 @@
 {
   "name": "@insforge/install",
-  "version": "0.0.47",
+  "version": "0.0.51",
   "description": "CLI tool for installing Insforge MCP servers across different AI clients",
   "type": "module",
   "main": "dist/index.js",
@@ -11,6 +11,7 @@
     "start": "node dist/index.js"
   },
   "dependencies": {
+    "@inquirer/select": "^4.4.2",
     "consola": "^3.2.3",
     "node-fetch": "^3.3.2",
     "picocolors": "^1.0.0",

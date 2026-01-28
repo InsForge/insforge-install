@@ -11,8 +11,9 @@ import {
 
   import yargs from "yargs";
   import { hideBin } from "yargs/helpers";
-  
+
   import pc from "picocolors";
+  import select from "@inquirer/select";
   var { green, red, yellow, cyan } = pc;
 
   // Section header helper
@@ -35,9 +36,25 @@ import {
 ╚═╝╚═╝  ╚═══╝╚══════╝╚═╝      ╚═════╝ ╚═╝  ╚═╝ ╚═════╝ ╚══════╝
 `;
 
-  function printPostInstallMessage() {
+  // Map client names to display names for better UX
+  const clientDisplayNames = {
+    "claude-code": "Claude Code",
+    "cursor": "Cursor",
+    "windsurf": "Windsurf",
+    "cline": "Cline",
+    "roocode": "Roo Code",
+    "trae": "Trae",
+    "codex": "Codex",
+    "copilot": "GitHub Copilot",
+    "qoder": "Qoder",
+    "antigravity": "Antigravity",
+    "kiro": "Kiro"
+  };
+
+  function printPostInstallMessage(clientName) {
+    const displayName = clientDisplayNames[clientName] || clientName;
     console.log(INSFORGE_LOGO);
-    console.log(green('✓ InsForge MCP is now configured!'));
+    console.log(green(`✓ InsForge MCP is now configured for ${cyan(displayName)}!`));
     console.log();
     console.log('Next steps:');
     console.log('  1. Restart your coding agent to load InsForge');
@@ -59,7 +76,7 @@ import {
     return yargs2.option("client", {
       type: "string",
       description: "Client to use for installation",
-      demandOption: true,
+      demandOption: false,
       choices: clientNames
     }).option("env", {
       type: "string",
@@ -71,11 +88,37 @@ import {
       default: false
     });
   }
+
   async function handler(argv) {
-    if (!argv.client || !clientNames.includes(argv.client)) {
-      logger.error(`Invalid client: ${argv.client}. Available clients: ${clientNames.join(", ")}`);
+    let selectedClient = argv.client;
+
+    // If no client specified, show interactive selection
+    if (!selectedClient) {
+      console.log();
+      console.log(LINE);
+      console.log(`  ${cyan('InsForge MCP Installer')}`);
+      console.log(LINE);
+      console.log();
+
+      selectedClient = await select({
+        message: 'Select your coding agent:',
+        pageSize: 15,
+        loop: false,
+        choices: clientNames.map(name => ({
+          name: clientDisplayNames[name] || name,
+          value: name
+        }))
+      });
+    }
+
+    // Validate client
+    if (!clientNames.includes(selectedClient)) {
+      logger.error(`Invalid client: ${selectedClient}. Available clients: ${clientNames.join(", ")}`);
       return;
     }
+
+    // Update argv.client with selected value for downstream use
+    argv.client = selectedClient;
     const envVars = {};
     if (argv.env && argv.env.length > 0) {
       for (const envVar of argv.env) {
@@ -223,7 +266,7 @@ import {
             }
           };
           writeConfig(config, argv.client);
-        } else if (argv.client === "cline" || argv.client === "roocode" || argv.client === "trae" || argv.client === "qoder") {
+        } else if (argv.client === "cline" || argv.client === "roocode" || argv.client === "trae" || argv.client === "qoder" || argv.client === "kiro") {
           if (!config.mcpServers) config.mcpServers = {};
           config.mcpServers[name] = {
             command: "npx",
@@ -319,7 +362,7 @@ alwaysApply: true
       }
 
       printHeader('Setup Complete!');
-      printPostInstallMessage();
+      printPostInstallMessage(argv.client);
     } catch (e) {
       logger.error(red(e.message));
     }

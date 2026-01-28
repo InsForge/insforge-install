@@ -28,14 +28,14 @@ var platformPaths = {
 var platform = process.platform;
 var { baseDir, vscodePath } = platformPaths[platform];
 var clientPaths = {
-  "claude-code": {
-    type: "file",
-    path: path.join(process.cwd(), ".mcp.json")
-  },
   cursor: {
     type: "file",
     path: path.join(homeDir, ".cursor", "mcp.json"),
     localPath: path.join(process.cwd(), ".cursor", "mcp.json")
+  },
+  "claude-code": {
+    type: "file",
+    path: path.join(process.cwd(), ".mcp.json")
   },
   windsurf: {
     type: "file",
@@ -68,6 +68,10 @@ var clientPaths = {
   antigravity: {
     type: "file",
     path: path.join(homeDir, ".gemini", "antigravity", "mcp_config.json")
+  },
+  kiro: {
+    type: "file",
+    path: path.join(homeDir, ".kiro", "settings", "mcp.json")
   }
 };
 var clientNames = Object.keys(clientPaths);
