@@ -1,17 +1,30 @@
-// src/client-config.ts
 import fs from "fs";
 import os from "os";
 import path from "path";
 import process from "process";
-
-// src/logger.ts
 import { createConsola } from "consola";
-var logger = createConsola({});
-var verbose = (msg) => logger.verbose(msg);
 
-// src/client-config.ts
-var homeDir = os.homedir();
-var platformPaths = {
+interface ClientPath {
+  type: string;
+  path: string;
+  localPath?: string;
+}
+
+interface PlatformPaths {
+  baseDir: string;
+  vscodePath: string;
+}
+
+interface McpConfig {
+  mcpServers?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
+export const logger = createConsola({});
+const verbose = (msg: string): void => logger.verbose(msg);
+
+const homeDir = os.homedir();
+const platformPaths: Record<string, PlatformPaths> = {
   win32: {
     baseDir: process.env.APPDATA || path.join(homeDir, "AppData", "Roaming"),
     vscodePath: path.join("Code", "User", "globalStorage")
@@ -25,9 +38,11 @@ var platformPaths = {
     vscodePath: path.join("Code/User/globalStorage")
   }
 };
-var platform = process.platform;
-var { baseDir, vscodePath } = platformPaths[platform];
-var clientPaths = {
+
+const platform = process.platform;
+const { baseDir, vscodePath } = platformPaths[platform] ?? platformPaths.linux;
+
+const clientPaths: Record<string, ClientPath> = {
   cursor: {
     type: "file",
     path: path.join(homeDir, ".cursor", "mcp.json"),
@@ -72,10 +87,16 @@ var clientPaths = {
   kiro: {
     type: "file",
     path: path.join(homeDir, ".kiro", "settings", "mcp.json")
+  },
+  opencode: {
+    type: "file",
+    path: path.join(process.cwd(), "opencode.json")
   }
 };
-var clientNames = Object.keys(clientPaths);
-function getConfigPath(client, local) {
+
+export const clientNames: string[] = Object.keys(clientPaths);
+
+function getConfigPath(client: string, local?: boolean): ClientPath {
   const normalizedClient = client?.toLowerCase() || "claude-code";
   verbose(`Getting config path for client: ${normalizedClient}${local ? " (local)" : ""}`);
   const configTarget = clientPaths[normalizedClient];
@@ -89,58 +110,58 @@ function getConfigPath(client, local) {
   verbose(`Using default config path for ${normalizedClient}: ${configTarget.path}`);
   return configTarget;
 }
-function readConfig(client, local) {
+
+export function readConfig(client: string, local?: boolean): McpConfig {
   verbose(`Reading config for client: ${client}${local ? " (local)" : ""}`);
   try {
     const configPath = getConfigPath(client, local);
     verbose(`Checking if config file exists at: ${configPath.path}`);
     if (!fs.existsSync(configPath.path)) {
       verbose("Config file not found, returning default empty config");
-      // Return appropriate default structure for each client
       return { mcpServers: {} };
     }
     verbose("Reading config file content");
-    const rawConfig = JSON.parse(fs.readFileSync(configPath.path, "utf8"));
+    const rawConfig = JSON.parse(fs.readFileSync(configPath.path, "utf8")) as McpConfig;
     verbose(`Config loaded successfully: ${JSON.stringify(rawConfig, null, 2)}`);
-    // Return the raw config to preserve existing structure
     return rawConfig;
   } catch (error) {
     verbose(`Error reading config: ${error instanceof Error ? error.stack : JSON.stringify(error)}`);
     return { mcpServers: {} };
   }
 }
-function writeConfig(config, client, local) {
+
+export function writeConfig(config: McpConfig, client: string, local?: boolean): void {
   verbose(`Writing config for client: ${client || "default"}${local ? " (local)" : ""}`);
   verbose(`Config data: ${JSON.stringify(config, null, 2)}`);
-  
-  // All clients use mcpServers
+
   if (!config.mcpServers || typeof config.mcpServers !== "object") {
     verbose("Invalid mcpServers structure in config");
     throw new Error("Invalid mcpServers structure");
   }
-  
+
   const configPath = getConfigPath(client, local);
   writeConfigFile(config, configPath);
 }
-function writeConfigFile(config, target) {
+
+function writeConfigFile(config: McpConfig, target: ClientPath): void {
   const configDir = path.dirname(target.path);
   verbose(`Ensuring config directory exists: ${configDir}`);
   if (!fs.existsSync(configDir)) {
     verbose(`Creating directory: ${configDir}`);
     fs.mkdirSync(configDir, { recursive: true });
   }
-  let existingConfig = { mcpServers: {} };
+  let existingConfig: McpConfig = { mcpServers: {} };
   try {
     if (fs.existsSync(target.path)) {
       verbose("Reading existing config file for merging");
-      existingConfig = JSON.parse(fs.readFileSync(target.path, "utf8"));
+      existingConfig = JSON.parse(fs.readFileSync(target.path, "utf8")) as McpConfig;
       verbose(`Existing config loaded: ${JSON.stringify(existingConfig, null, 2)}`);
     }
   } catch (error) {
     verbose(`Error reading existing config for merge: ${error instanceof Error ? error.message : String(error)}`);
   }
   verbose("Merging configs");
-  const mergedConfig = {
+  const mergedConfig: McpConfig = {
     ...existingConfig,
     ...config
   };
@@ -149,10 +170,3 @@ function writeConfigFile(config, target) {
   fs.writeFileSync(target.path, JSON.stringify(mergedConfig, null, 2));
   verbose("Config successfully written");
 }
-export {
-  logger,
-  clientNames,
-  getConfigPath,
-  readConfig,
-  writeConfig
-};
