@@ -46,6 +46,7 @@ const clientDisplayNames: Record<string, string> = {
   "qoder": "Qoder",
   "antigravity": "Antigravity",
   "kiro": "Kiro",
+  "kimi": "Kimi CLI",
   "opencode": "OpenCode"
 };
 
@@ -229,6 +230,28 @@ async function handler(argv: InstallArgv): Promise<void> {
         execSync(command, { stdio: 'inherit' });
       } catch (error) {
         throw new Error(`Failed to add MCP server via Codex CLI: ${(error as Error).message}`);
+      }
+    } else if (argv.client === "kimi") {
+      const kimiCmd = "kimi";
+
+      const envArgs = Object.entries(envVars)
+        .filter(([key]) => key !== "CLIENT_NAME")
+        .map(([key, value]) => `--env ${key}=${value}`)
+        .join(" ");
+
+      try {
+        try {
+          execSync(`${kimiCmd} mcp remove ${name}`, { stdio: "pipe" });
+          logger.info("Removed existing insforge MCP installation.");
+        } catch {
+          logger.info("No existing insforge MCP found");
+        }
+
+        const command = `${kimiCmd} mcp add --transport stdio ${envArgs} ${name} -- npx -y ${mcpVersion}`;
+        logger.info(`Adding insforge MCP server (${mcpVersion})...`);
+        execSync(command, { stdio: "inherit" });
+      } catch (error) {
+        throw new Error(`Failed to add MCP server via Kimi CLI: ${(error as Error).message}`);
       }
     } else if (argv.client === "cursor") {
       if (!config.mcpServers) config.mcpServers = {};

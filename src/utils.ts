@@ -88,6 +88,10 @@ const clientPaths: Record<string, ClientPath> = {
     type: "file",
     path: path.join(homeDir, ".kiro", "settings", "mcp.json")
   },
+  kimi: {
+    type: "file",
+    path: path.join(homeDir, ".kimi", "mcp.json")
+  },
   opencode: {
     type: "file",
     path: path.join(process.cwd(), "opencode.json")
